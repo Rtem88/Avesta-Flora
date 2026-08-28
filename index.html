@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avesta Flora × RTEM — Бриф на розробку B2B-порталу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF9F6;
+    --paper:#F0EDE8;
+    --ink:#0F0E0C;
+    --accent:#FF6A28;
+    --green:#1F3D2B;
+    --line:#D9D4C9;
+    --err:#B23A2E;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  h1,h2,h3{font-family:'Unbounded',sans-serif; margin:0; letter-spacing:-.01em;}
+  .mono{font-family:'DM Mono',monospace;}
+  .eyebrow{
+    font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--green); display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:18px; height:1px; background:var(--accent); display:inline-block;}
+
+  /* ---------- layout ---------- */
+  .app{display:grid; grid-template-columns:300px 1fr; min-height:100vh;}
+  .side{
+    background:var(--green); color:#EDECE6; padding:40px 32px; position:sticky; top:0; height:100vh;
+    display:flex; flex-direction:column; justify-content:space-between; z-index:2;
+  }
+  .side-top .brand{font-family:'Unbounded',sans-serif; font-weight:700; font-size:19px; line-height:1.2;}
+  .side-top .brand span{color:var(--accent);}
+  .side-top .doc-id{font-family:'DM Mono',monospace; font-size:11px; opacity:.6; margin-top:8px; letter-spacing:.06em;}
+
+  .dial-wrap{margin:44px 0; display:flex; align-items:center; gap:16px;}
+  .dial-num{font-family:'DM Mono',monospace; font-size:13px; line-height:1.5; opacity:.85;}
+  .dial-num b{font-size:20px; font-family:'Unbounded',sans-serif; color:var(--accent); display:block;}
+
+  .lot-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+  .lot-list li{
+    font-family:'DM Mono',monospace; font-size:12.5px; padding:9px 0; opacity:.42;
+    border-top:1px solid rgba(237,236,230,.14); display:flex; gap:10px; transition:opacity .25s ease;
+  }
+  .lot-list li:first-child{border-top:none;}
+  .lot-list li .n{color:var(--accent); flex:0 0 20px;}
+  .lot-list li.active{opacity:1;}
+  .lot-list li.done{opacity:.65;}
+  .lot-list li.done .n::after{content:'✓'; margin-left:2px;}
+
+  .side-bottom{font-family:'DM Mono',monospace; font-size:11px; opacity:.55; line-height:1.6;}
+
+  .main{padding:64px 56px 140px; display:flex; justify-content:center; position:relative;}
+  .canvas{width:100%; max-width:640px;}
+
+  /* mobile top bar */
+  .topbar{display:none;}
+
+  /* ---------- screens ---------- */
+  .screen{display:none; animation:rise .45s ease both;}
+  .screen.active{display:block;}
+  @keyframes rise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+
+  .cover h1{font-size:clamp(30px,4vw,44px); line-height:1.08; margin:18px 0 22px;}
+  .cover p{font-size:16px; line-height:1.65; color:#3a382f; max-width:56ch;}
+  .cover .facts{
+    margin:28px 0 34px; padding:20px 22px; background:var(--paper); border:1px solid var(--line);
+    font-family:'DM Mono',monospace; font-size:12.5px; line-height:2; color:var(--ink);
+  }
+  .cover .facts .k{color:var(--green); margin-right:8px;}
+
+  .step-head{margin-bottom:28px;}
+  .step-head h2{font-size:clamp(21px,2.6vw,27px); margin-top:10px;}
+  .step-head p.hint{margin:8px 0 0; color:#5a5748; font-size:14.5px; line-height:1.55;}
+
+  .field{margin-bottom:26px;}
+  .field-label{
+    display:block; font-size:14.5px; font-weight:600; margin-bottom:10px; color:var(--ink);
+  }
+  .field-label .req{color:var(--accent); margin-left:3px;}
+  .field-sub{font-size:13px; color:#726f60; margin:-6px 0 10px; line-height:1.5;}
+
+  input.input-text, textarea.input-text{
+    width:100%; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    font-family:'Inter',sans-serif; font-size:15px; padding:13px 14px; border-radius:2px;
+    transition:border-color .2s ease;
+  }
+  textarea.input-text{min-height:88px; resize:vertical; line-height:1.5;}
+  input.input-text:focus, textarea.input-text:focus{outline:none; border-color:var(--green);}
+  .field.error input.input-text, .field.error textarea.input-text, .field.error .chip-group{
+    border-color:var(--err) !important;
+  }
+  .field.error .chip{border-color:var(--err);}
+  .error-msg{display:none; color:var(--err); font-size:12.5px; margin-top:6px; font-family:'DM Mono',monospace;}
+  .field.error .error-msg{display:block;}
+
+  .chip-group{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    position:relative; border:1px solid var(--line); background:var(--paper); padding:10px 15px;
+    font-size:13.5px; cursor:pointer; user-select:none; transition:all .15s ease; border-radius:2px;
+    color:#3a382f;
+  }
+  .chip input{position:absolute; opacity:0; width:1px; height:1px;}
+  .chip:hover{border-color:var(--green);}
+  .chip input:checked ~ .lbl{color:var(--ink);}
+  .chip:has(input:checked){background:var(--accent); border-color:var(--accent); color:var(--ink); font-weight:500;}
+  .chip:has(input:focus-visible){outline:2px solid var(--green); outline-offset:2px;}
+
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:560px){.row2{grid-template-columns:1fr;}}
+
+  /* nav bar */
+  .navbar{
+    position:fixed; bottom:0; left:300px; right:0; background:var(--bg);
+    border-top:1px solid var(--line); padding:16px 56px; display:none; z-index:5;
+    align-items:center; justify-content:space-between;
+  }
+  .navbar.show{display:flex;}
+  .navbar .frac{font-family:'DM Mono',monospace; font-size:12px; color:#726f60;}
+  .btn-row{display:flex; gap:10px;}
+  button{font-family:'Inter',sans-serif; cursor:pointer; border-radius:2px;}
+  .btn-primary{
+    background:var(--ink); color:var(--bg); border:1px solid var(--ink); padding:13px 26px;
+    font-size:14.5px; font-weight:600; transition:opacity .2s ease;
+  }
+  .btn-primary:hover{opacity:.85;}
+  .btn-primary:disabled{opacity:.5; cursor:default;}
+  .btn-ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--line); padding:13px 22px; font-size:14.5px;
+  }
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-start{
+    background:var(--accent); color:var(--ink); border:1px solid var(--accent); padding:15px 30px;
+    font-size:15px; font-weight:700; font-family:'Unbounded',sans-serif;
+  }
+  .btn-start:hover{opacity:.9;}
+
+  .form-error{display:none; color:var(--err); font-size:13.5px; margin-top:16px; font-family:'DM Mono',monospace;}
+  .form-error.show{display:block;}
+
+  /* success */
+  .success{text-align:left;}
+  .success .eyebrow{color:var(--accent);}
+  .success h1{font-size:clamp(26px,3.6vw,36px); margin:16px 0 18px;}
+  .success p{font-size:16px; line-height:1.7; color:#3a382f; max-width:56ch;}
+  .stamp{
+    margin-top:34px; display:inline-block; border:2px solid var(--green); color:var(--green);
+    font-family:'DM Mono',monospace; font-size:12px; padding:8px 14px; letter-spacing:.08em; transform:rotate(-2deg);
+  }
+
+  ._gotcha{position:absolute; left:-9999px; opacity:0;}
+
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr;}
+    .side{display:none;}
+    .topbar{
+      display:flex; align-items:center; gap:14px; padding:18px 20px; position:sticky; top:0;
+      background:var(--green); color:#EDECE6; z-index:6;
+    }
+    .topbar .brand{font-family:'Unbounded',sans-serif; font-weight:700; font-size:15px;}
+    .topbar .brand span{color:var(--accent);}
+    .topbar .tbar-track{flex:1; height:3px; background:rgba(237,236,230,.2); position:relative; overflow:hidden;}
+    .topbar .tbar-fill{position:absolute; inset:0; width:0%; background:var(--accent); transition:width .3s ease;}
+    .topbar .tbar-frac{font-family:'DM Mono',monospace; font-size:11px; opacity:.8; white-space:nowrap;}
+    .main{padding:32px 20px 120px;}
+    .navbar{left:0; padding:14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="app">
+
+  <!-- desktop sidebar -->
+  <aside class="side">
+    <div class="side-top">
+      <div class="brand">AVESTA <span>FLORA</span></div>
+      <div class="doc-id">БРИФ № AV-20260828 · RTEM DESIGN</div>
+
+      <div class="dial-wrap">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(237,236,230,.18)" stroke-width="3"/>
+          <circle id="dial-ring" cx="29" cy="29" r="24" fill="none" stroke="#FF6A28" stroke-width="3"
+                  stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round"
+                  transform="rotate(-90 29 29)"/>
+          <text id="dial-text" x="29" y="34" text-anchor="middle" font-family="DM Mono" font-size="13" fill="#EDECE6">0</text>
+        </svg>
+        <div class="dial-num"><b id="dial-label">Вступ</b>розділ <span id="dial-frac">0 / 9</span></div>
+      </div>
+
+      <ul class="lot-list" id="lot-list"></ul>
+    </div>
+    <div class="side-bottom">
+      Оптовий B2B-портал<br>+ складський облік<br>rtemdesign.com
+    </div>
+  </aside>
+
+  <!-- mobile topbar -->
+  <div class="topbar">
+    <div class="brand">AVESTA <span>FLORA</span></div>
+    <div class="tbar-track"><div class="tbar-fill" id="tbar-fill"></div></div>
+    <div class="tbar-frac" id="tbar-frac">0/9</div>
+  </div>
+
+  <main class="main">
+    <div class="canvas">
+
+      <!-- COVER -->
+      <div class="screen active cover" data-screen="cover">
+        <div class="eyebrow">RTEM Design → Avesta Flora</div>
+        <h1>Бриф на розробку B2B-порталу для оптових поставок квітів</h1>
+        <p>Ми переглянули ваш Instagram (@avestafloratm, склад + мережа точок у Вінниці) та лістинг на opt.vn.ua.
+        Щоб спроєктувати каталог, оформлення заявок та адмінку з обліком залишків — потрібно закрити ще
+        цілу низку деталей: від того, хто саме ваш оптовий покупець, до того, як зараз приймається товар на склад.</p>
+
+        <div class="facts">
+          <div><span class="k">Компанія:</span>ТМ «Авеста Флора», м. Вінниця</div>
+          <div><span class="k">Формат:</span>оптовий склад + роздрібна мережа точок</div>
+          <div><span class="k">Мета:</span>онлайн-заявки для оптовиків + облік у стилі Odoo</div>
+          <div><span class="k">Розділів:</span>9 · орієнтовно 10–15 хв</div>
+        </div>
+
+        <p style="font-size:13.5px; color:#726f60;">Відповіді можна давати коротко — зафіксуємо все, що потребує
+        уточнення, на дзвінку. Головне — не пропускати пункти, де ви не впевнені: позначте це прямо в полі.</p>
+
+        <div style="margin-top:30px;">
+          <button class="btn-start" id="btn-cover-start" type="button">Почати бриф →</button>
+        </div>
+      </div>
+
+      <form id="brief-form" action="https://formspree.io/f/xeaqqkwn" method="POST">
+        <input type="hidden" name="_subject" value="Бриф: Avesta Flora — B2B портал для оптових поставок квітів">
+        <input type="text" name="_gotcha" class="_gotcha" tabindex="-1" autocomplete="off">
+
+        <!-- STEP 1 -->
+        <div class="screen" data-screen="1">
+          <div class="step-head">
+            <div class="eyebrow">Лот 01 / 09</div>
+            <h2>Про компанію</h2>
+            <p class="hint">Базові факти про бізнес — щоб правильно оцінити масштаб системи.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Юридична форма<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="legal_form" value="ФОП"><span class="lbl">ФОП</span></label>
+              <label class="chip"><input type="radio" name="legal_form" value="ТОВ"><span class="lbl">ТОВ</span></label>
+              <label class="chip"><input type="radio" name="legal_form" value="Інше"><span class="lbl">Інше</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Скільки років на ринку</label>
+              <input class="input-text" type="text" name="years_in_business" placeholder="напр. 5 років">
+            </div>
+            <div class="field">
+              <label class="field-label">Роздрібних точок зараз (і в яких містах)</label>
+              <input class="input-text" type="text" name="retail_points_count" placeholder="напр. 10+ по Вінниці">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Звірмо адреси<span class="req">*</span></label>
+            <div class="field-sub">В Instagram геолокація — Korolenka 1A. У вас склад значився на Малишенка, 1а.
+            Вкажіть, будь ласка, точну адресу оптового складу та всі роздрібні точки — це основа для «складських локацій» в адмінці.</div>
+            <textarea class="input-text" name="addresses_confirm" data-required placeholder="Оптовий склад: ...&#10;Роздрібні точки: ..."></textarea>
+            <div class="error-msg">Це поле обов'язкове</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Команда: скільки людей і які ролі</label>
+            <textarea class="input-text" name="team_size" placeholder="напр. 2 менеджери продажів, 4 флористи, бухгалтер, водій"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Чим ведете облік зараз<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="current_system" value="Excel"><span class="lbl">Excel</span></label>
+              <label class="chip"><input type="radio" name="current_system" value="Паперовий журнал"><span class="lbl">Паперовий журнал</span></label>
+              <label class="chip"><input type="radio" name="current_system" value="1С"><span class="lbl">1С</span></label>
+              <label class="chip"><input type="radio" name="current_system" value="Немає системи"><span class="lbl">Немає системи</span></label>
+              <label class="chip"><input type="radio" name="current_system" value="Інше"><span class="lbl">Інше</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="screen" data-screen="2">
+          <div class="step-head">
+            <div class="eyebrow">Лот 02 / 09</div>
+            <h2>Оптові клієнти</h2>
+            <p class="hint">Хто ваш покупець і як влаштоване ціноутворення для нього.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Хто типовий оптовий покупець<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="checkbox" name="buyer_types" value="Флористи-приватники"><span class="lbl">Флористи-приватники</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_types" value="Квіткові магазини"><span class="lbl">Квіткові магазини</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_types" value="Івент-агенції"><span class="lbl">Івент-агенції</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_types" value="Готелі/ресторани"><span class="lbl">Готелі/ресторани</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_types" value="Інше"><span class="lbl">Інше</span></label>
+            </div>
+            <div class="error-msg">Оберіть хоча б один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Скільки активних оптових клієнтів зараз<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="active_clients_count" value="до 20"><span class="lbl">до 20</span></label>
+              <label class="chip"><input type="radio" name="active_clients_count" value="20–50"><span class="lbl">20–50</span></label>
+              <label class="chip"><input type="radio" name="active_clients_count" value="50–150"><span class="lbl">50–150</span></label>
+              <label class="chip"><input type="radio" name="active_clients_count" value="150+"><span class="lbl">150+</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Чи різняться ціни для різних клієнтів</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="pricing_tiers" value="Так, різні рівні"><span class="lbl">Так, різні рівні</span></label>
+              <label class="chip"><input type="radio" name="pricing_tiers" value="Однакові для всіх"><span class="lbl">Однакові для всіх</span></label>
+              <label class="chip"><input type="radio" name="pricing_tiers" value="Ще не визначились"><span class="lbl">Ще не визначились</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Якщо різні — за яким принципом (обсяг закупівлі, стаж співпраці тощо)</label>
+            <textarea class="input-text" name="pricing_tiers_detail"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Хто має бачити оптові ціни<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="access_control" value="Лише зареєстровані/верифіковані клієнти"><span class="lbl">Лише зареєстровані клієнти</span></label>
+              <label class="chip"><input type="radio" name="access_control" value="Каталог відкритий для всіх"><span class="lbl">Каталог відкритий для всіх</span></label>
+              <label class="chip"><input type="radio" name="access_control" value="Не визначились"><span class="lbl">Не визначились</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Географія покупців</label>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="buyer_geography" value="Вінниця"><span class="lbl">Вінниця</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_geography" value="Вінницька область"><span class="lbl">Вінницька область</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_geography" value="Вся Україна"><span class="lbl">Вся Україна</span></label>
+              <label class="chip"><input type="checkbox" name="buyer_geography" value="Експорт"><span class="lbl">Експорт</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="screen" data-screen="3">
+          <div class="step-head">
+            <div class="eyebrow">Лот 03 / 09</div>
+            <h2>Асортимент і каталог</h2>
+            <p class="hint">Квіти — швидкозмінний товар, тому структура каталогу тут визначає всю логіку сайту.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Категорії товару<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="checkbox" name="categories" value="Зрізані квіти"><span class="lbl">Зрізані квіти</span></label>
+              <label class="chip"><input type="checkbox" name="categories" value="Кущові квіти"><span class="lbl">Кущові квіти</span></label>
+              <label class="chip"><input type="checkbox" name="categories" value="Готові букети/композиції"><span class="lbl">Готові букети/композиції</span></label>
+              <label class="chip"><input type="checkbox" name="categories" value="Пакування та аксесуари"><span class="lbl">Пакування та аксесуари</span></label>
+              <label class="chip"><input type="checkbox" name="categories" value="Вазони/кашпо"><span class="lbl">Вазони/кашпо</span></label>
+              <label class="chip"><input type="checkbox" name="categories" value="Інше"><span class="lbl">Інше</span></label>
+            </div>
+            <div class="error-msg">Оберіть хоча б один варіант</div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Орієнтовна кількість позицій (SKU)</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="sku_count" value="до 50"><span class="lbl">до 50</span></label>
+                <label class="chip"><input type="radio" name="sku_count" value="50–200"><span class="lbl">50–200</span></label>
+                <label class="chip"><input type="radio" name="sku_count" value="200–500"><span class="lbl">200–500</span></label>
+                <label class="chip"><input type="radio" name="sku_count" value="500+"><span class="lbl">500+</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Одиниці продажу</label>
+              <div class="chip-group">
+                <label class="chip"><input type="checkbox" name="units" value="Штука"><span class="lbl">Штука</span></label>
+                <label class="chip"><input type="checkbox" name="units" value="Пучок"><span class="lbl">Пучок</span></label>
+                <label class="chip"><input type="checkbox" name="units" value="Коробка (box)"><span class="lbl">Коробка (box)</span></label>
+                <label class="chip"><input type="checkbox" name="units" value="Партія"><span class="lbl">Партія</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Як часто змінюється асортимент/ціни<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="update_frequency" value="Щодня"><span class="lbl">Щодня</span></label>
+              <label class="chip"><input type="radio" name="update_frequency" value="Кілька разів на тиждень"><span class="lbl">Кілька разів/тиждень</span></label>
+              <label class="chip"><input type="radio" name="update_frequency" value="Раз на тиждень"><span class="lbl">Раз на тиждень</span></label>
+              <label class="chip"><input type="radio" name="update_frequency" value="Рідше"><span class="lbl">Рідше</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Походження товару</label>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="origin" value="Імпорт (Нідерланди/Кенія/Еквадор та ін.)"><span class="lbl">Імпорт</span></label>
+              <label class="chip"><input type="checkbox" name="origin" value="Власне вирощування"><span class="lbl">Власне вирощування</span></label>
+              <label class="chip"><input type="checkbox" name="origin" value="Українські постачальники"><span class="lbl">Українські постачальники</span></label>
+              <label class="chip"><input type="checkbox" name="origin" value="Змішано"><span class="lbl">Змішано</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Валюта відображення цін</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="currency_display" value="Лише грн"><span class="lbl">Лише грн</span></label>
+              <label class="chip"><input type="radio" name="currency_display" value="Паралельно EUR/USD"><span class="lbl">Паралельно EUR/USD</span></label>
+              <label class="chip"><input type="radio" name="currency_display" value="Не важливо"><span class="lbl">Не важливо</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="screen" data-screen="4">
+          <div class="step-head">
+            <div class="eyebrow">Лот 04 / 09</div>
+            <h2>Замовлення онлайн</h2>
+            <p class="hint">Що саме має відбуватись, коли оптовик заходить на сайт.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Головна мета порталу<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="main_goal" value="Каталог із заявкою, без оплати онлайн"><span class="lbl">Каталог + заявка (без оплати онлайн)</span></label>
+              <label class="chip"><input type="radio" name="main_goal" value="Повноцінний кошик з оплатою"><span class="lbl">Кошик з оплатою онлайн</span></label>
+              <label class="chip"><input type="radio" name="main_goal" value="Ще не визначились"><span class="lbl">Ще не визначились</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Мінімальна сума/обсяг замовлення</label>
+              <input class="input-text" type="text" name="min_order" placeholder="напр. від 3000 грн або 1 короб">
+            </div>
+            <div class="field">
+              <label class="field-label">Потрібні "типові" замовлення для швидкого повтору</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="repeat_orders" value="Так"><span class="lbl">Так</span></label>
+                <label class="chip"><input type="radio" name="repeat_orders" value="Не потрібно"><span class="lbl">Не потрібно</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Історія замовлень у кабінеті</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="order_history" value="Так, зі статусами (в обробці/зібрано/доставлено)"><span class="lbl">Так, зі статусами</span></label>
+              <label class="chip"><input type="radio" name="order_history" value="Достатньо простого списку"><span class="lbl">Простий список</span></label>
+              <label class="chip"><input type="radio" name="order_history" value="Не важливо"><span class="lbl">Не важливо</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Отримання товару</label>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="fulfillment" value="Самовивіз зі складу"><span class="lbl">Самовивіз зі складу</span></label>
+              <label class="chip"><input type="checkbox" name="fulfillment" value="Доставка по місту"><span class="lbl">Доставка по місту</span></label>
+              <label class="chip"><input type="checkbox" name="fulfillment" value="Доставка по області"><span class="lbl">Доставка по області</span></label>
+              <label class="chip"><input type="checkbox" name="fulfillment" value="Нова пошта"><span class="lbl">Нова пошта</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Як зараз рахується вартість доставки</label>
+            <textarea class="input-text" name="delivery_cost_logic" placeholder="фіксована сума, по районах, через службу доставки..."></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div class="screen" data-screen="5">
+          <div class="step-head">
+            <div class="eyebrow">Лот 05 / 09</div>
+            <h2>Оплата і фінанси</h2>
+            <p class="hint">Це впливає на те, чи потрібна платіжна інтеграція, чи достатньо рахунків.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Способи оплати<span class="req">*</span></label>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="checkbox" name="payment_methods" value="Безготівковий розрахунок (рахунок)"><span class="lbl">Безготівковий (рахунок)</span></label>
+              <label class="chip"><input type="checkbox" name="payment_methods" value="Готівка"><span class="lbl">Готівка</span></label>
+              <label class="chip"><input type="checkbox" name="payment_methods" value="Картка онлайн"><span class="lbl">Картка онлайн</span></label>
+              <label class="chip"><input type="checkbox" name="payment_methods" value="Відстрочка платежу (post-pay)"><span class="lbl">Відстрочка платежу</span></label>
+            </div>
+            <div class="error-msg">Оберіть хоча б один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Чи має клієнт бачити свій баланс/борг на сайті</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="balance_visibility" value="Так"><span class="lbl">Так</span></label>
+              <label class="chip"><input type="radio" name="balance_visibility" value="Не потрібно"><span class="lbl">Не потрібно</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Автоматичне формування рахунків/накладних (PDF)</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="auto_invoicing" value="Так, потрібно"><span class="lbl">Так, потрібно</span></label>
+              <label class="chip"><input type="radio" name="auto_invoicing" value="Поки не потрібно"><span class="lbl">Поки не потрібно</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Оподаткування</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="vat_payer" value="Платник ПДВ"><span class="lbl">Платник ПДВ</span></label>
+              <label class="chip"><input type="radio" name="vat_payer" value="Не платник ПДВ"><span class="lbl">Не платник ПДВ</span></label>
+              <label class="chip"><input type="radio" name="vat_payer" value="Уточнити з бухгалтером"><span class="lbl">Уточнити з бухгалтером</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div class="screen" data-screen="6">
+          <div class="step-head">
+            <div class="eyebrow">Лот 06 / 09</div>
+            <h2>Склад та облік</h2>
+            <p class="hint">Найважливіший розділ — саме тут закладається "Odoo-подібна" частина адмінки.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Скільки складських локацій вести окремо в адмінці</label>
+            <input class="input-text" type="text" name="warehouse_locations" placeholder="напр. 1 оптовий склад + 10 роздрібних точок">
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Облік партій/дати надходження (свіжість)</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="batch_tracking" value="Так, важливо"><span class="lbl">Так, важливо</span></label>
+                <label class="chip"><input type="radio" name="batch_tracking" value="Не критично"><span class="lbl">Не критично</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Залишки в реальному часі для оптовика</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="realtime_stock" value="Так, потрібна точна наявність"><span class="lbl">Точна наявність</span></label>
+                <label class="chip"><input type="radio" name="realtime_stock" value="Достатньо орієнтовної"><span class="lbl">Орієнтовна наявність</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Як зараз приймається новий товар на склад</label>
+            <textarea class="input-text" name="receiving_process" placeholder="хто вносить, як часто приходять поставки, чи є накладні від постачальників..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Які звіти потрібні</label>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Продажі"><span class="lbl">Продажі</span></label>
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Залишки на складі"><span class="lbl">Залишки на складі</span></label>
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Рух товару"><span class="lbl">Рух товару</span></label>
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Маржинальність"><span class="lbl">Маржинальність</span></label>
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Заборгованість клієнтів"><span class="lbl">Заборгованість клієнтів</span></label>
+              <label class="chip"><input type="checkbox" name="reports_needed" value="Найпопулярніші позиції"><span class="lbl">Найпопулярніші позиції</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Ролі персоналу в адмінці і що кожен бачить/робить</label>
+            <textarea class="input-text" name="staff_roles" placeholder="напр. власник — все; менеджер — заявки і клієнти; комірник — залишки; бухгалтер — фінанси"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Odoo — як референс чи як мета?<span class="req">*</span></label>
+            <div class="field-sub">Власна спрощена адмінка "в стилі Odoo" зазвичай суттєво дешевша й швидша за повну інтеграцію з Odoo.</div>
+            <div class="chip-group" data-required>
+              <label class="chip"><input type="radio" name="odoo_reference" value="Власна адмінка в стилі Odoo"><span class="lbl">Власна адмінка в стилі Odoo</span></label>
+              <label class="chip"><input type="radio" name="odoo_reference" value="Інтеграція саме з Odoo"><span class="lbl">Інтеграція саме з Odoo</span></label>
+              <label class="chip"><input type="radio" name="odoo_reference" value="Не визначились, порадьте"><span class="lbl">Порадьте на дзвінку</span></label>
+            </div>
+            <div class="error-msg">Оберіть один варіант</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Чи є дані для перенесення (прайс, база клієнтів)</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="data_migration" value="Так, є в Excel"><span class="lbl">Так, є в Excel</span></label>
+              <label class="chip"><input type="radio" name="data_migration" value="Ні, почнемо з нуля"><span class="lbl">Ні, почнемо з нуля</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Уточнення щодо даних (за потреби)</label>
+            <textarea class="input-text" name="data_migration_detail"></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 7 -->
+        <div class="screen" data-screen="7">
+          <div class="step-head">
+            <div class="eyebrow">Лот 07 / 09</div>
+            <h2>Технічні деталі</h2>
+            <p class="hint">Домен, мови, індексація — все, що впливає на технічну архітектуру.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Домен для B2B-порталу</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="domain_setup" value="Наявний avestaflora.com.ua"><span class="lbl">Наявний avestaflora.com.ua</span></label>
+              <label class="chip"><input type="radio" name="domain_setup" value="Окремий піддомен (напр. opt.avestaflora.com.ua)"><span class="lbl">Окремий піддомен</span></label>
+              <label class="chip"><input type="radio" name="domain_setup" value="Новий домен"><span class="lbl">Новий домен</span></label>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Мови сайту</label>
+              <div class="chip-group">
+                <label class="chip"><input type="checkbox" name="languages" value="Українська"><span class="lbl">Українська</span></label>
+                <label class="chip"><input type="checkbox" name="languages" value="Російська"><span class="lbl">Російська</span></label>
+                <label class="chip"><input type="checkbox" name="languages" value="Англійська"><span class="lbl">Англійська</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Індексація каталогу в Google</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="seo_visibility" value="Публічний, індексується"><span class="lbl">Публічний</span></label>
+                <label class="chip"><input type="radio" name="seo_visibility" value="Закритий, лише для зареєстрованих"><span class="lbl">Закритий</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Сповіщення про нове замовлення/статус</label>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="notifications" value="Email"><span class="lbl">Email</span></label>
+              <label class="chip"><input type="checkbox" name="notifications" value="SMS"><span class="lbl">SMS</span></label>
+              <label class="chip"><input type="checkbox" name="notifications" value="Telegram-бот"><span class="lbl">Telegram-бот</span></label>
+              <label class="chip"><input type="checkbox" name="notifications" value="Viber"><span class="lbl">Viber</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Орієнтовна кількість одночасних оптових користувачів на старті</label>
+            <input class="input-text" type="text" name="concurrent_users" placeholder="напр. 30–50 постійних клієнтів">
+          </div>
+        </div>
+
+        <!-- STEP 8 -->
+        <div class="screen" data-screen="8">
+          <div class="step-head">
+            <div class="eyebrow">Лот 08 / 09</div>
+            <h2>Дизайн і бренд</h2>
+            <p class="hint">Щоб портал виглядав частиною Avesta Flora, а не окремим сервісом.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Брендові активи</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="brand_assets" value="Є логотип у векторі та брендбук"><span class="lbl">Є лого у векторі + брендбук</span></label>
+              <label class="chip"><input type="radio" name="brand_assets" value="Є лише логотип (растр)"><span class="lbl">Є лише лого (растр)</span></label>
+              <label class="chip"><input type="radio" name="brand_assets" value="Потрібен рефреш стилю"><span class="lbl">Потрібен рефреш стилю</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Чи влаштовує поточний фірмовий стиль</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="style_satisfaction" value="Влаштовує повністю"><span class="lbl">Влаштовує повністю</span></label>
+              <label class="chip"><input type="radio" name="style_satisfaction" value="Хочемо оновити"><span class="lbl">Хочемо оновити</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Референси дизайну, що подобаються</label>
+            <textarea class="input-text" name="design_references" placeholder="посилання на сайти/сервіси, які подобаються за подачею"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Тон комунікації порталу</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="tone" value="Діловий і стриманий"><span class="lbl">Діловий і стриманий</span></label>
+              <label class="chip"><input type="radio" name="tone" value="Теплий, дружній"><span class="lbl">Теплий, дружній</span></label>
+              <label class="chip"><input type="radio" name="tone" value="Преміальний, статусний"><span class="lbl">Преміальний, статусний</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 9 -->
+        <div class="screen" data-screen="9">
+          <div class="step-head">
+            <div class="eyebrow">Лот 09 / 09</div>
+            <h2>Терміни, бюджет і контакти</h2>
+            <p class="hint">Останній розділ — і ми зможемо підготувати структуру проєкту та комерційну пропозицію.</p>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Бажаний термін запуску</label>
+              <input class="input-text" type="text" name="launch_date" placeholder="напр. до кінця жовтня">
+            </div>
+            <div class="field">
+              <label class="field-label">Пріоритет розробки</label>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="rollout_priority" value="MVP спочатку (каталог+заявки), облік пізніше"><span class="lbl">MVP спочатку, облік пізніше</span></label>
+                <label class="chip"><input type="radio" name="rollout_priority" value="Все одразу"><span class="lbl">Все одразу</span></label>
+                <label class="chip"><input type="radio" name="rollout_priority" value="Порадьте оптимальний шлях"><span class="lbl">Порадьте на дзвінку</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Орієнтовний бюджет</label>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="budget_range" value="до $2000"><span class="lbl">до $2000</span></label>
+              <label class="chip"><input type="radio" name="budget_range" value="$2000–5000"><span class="lbl">$2000–5000</span></label>
+              <label class="chip"><input type="radio" name="budget_range" value="$5000–10000"><span class="lbl">$5000–10000</span></label>
+              <label class="chip"><input type="radio" name="budget_range" value="$10000+"><span class="lbl">$10000+</span></label>
+              <label class="chip"><input type="radio" name="budget_range" value="Обговоримо окремо"><span class="lbl">Обговоримо окремо</span></label>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Контактна особа<span class="req">*</span></label>
+              <input class="input-text" type="text" name="contact_name" data-required placeholder="Ім'я та прізвище">
+              <div class="error-msg">Вкажіть ім'я</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Посада</label>
+              <input class="input-text" type="text" name="contact_position" placeholder="напр. власник, менеджер зі збуту">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="field-label">Телефон<span class="req">*</span></label>
+              <input class="input-text" type="tel" name="contact_phone" data-required placeholder="+380">
+              <div class="error-msg">Вкажіть телефон</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Email<span class="req">*</span></label>
+              <input class="input-text" type="email" name="contact_email" data-required placeholder="you@company.com">
+              <div class="error-msg">Вкажіть коректний email</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Зручний месенджер для звʼязку</label>
+            <input class="input-text" type="text" name="contact_messenger" placeholder="Telegram / Viber / WhatsApp + нік або номер">
+          </div>
+
+          <div class="field">
+            <label class="field-label">Додаткові коментарі</label>
+            <textarea class="input-text" name="additional_comments" placeholder="усе, що не увійшло у форму вище"></textarea>
+          </div>
+
+          <div class="form-error" id="form-error">Не вдалося надіслати форму. Спробуйте ще раз або напишіть нам напряму.</div>
+        </div>
+      </form>
+
+      <!-- SUCCESS -->
+      <div class="screen success" data-screen="success">
+        <div class="eyebrow">Прийнято</div>
+        <h1>Дякуємо! Бриф отримано.</h1>
+        <p>Ми опрацюємо відповіді та повернемось протягом 1 робочого дня — з уточнювальними питаннями (якщо будуть)
+        і попередньою структурою проєкту: що йде в MVP, а що — у фазу з обліком.</p>
+        <div class="stamp">AV-20260828 · ПРИЙНЯТО</div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="navbar" id="navbar">
+    <div class="frac"><span id="nav-frac">1 / 9</span></div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="btn-back" type="button">Назад</button>
+      <button class="btn-primary" id="btn-next" type="button">Далі</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var TOTAL = 9;
+  var titles = ["Компанія","Оптові клієнти","Асортимент","Замовлення онлайн","Оплата і фінанси","Склад та облік","Технічні деталі","Дизайн і бренд","Терміни та контакти"];
+  var current = 0; // 0 = cover, 1..9 = steps, 'success'
+  var maxReached = 0;
+
+  var lotList = document.getElementById('lot-list');
+  titles.forEach(function(t, i){
+    var li = document.createElement('li');
+    li.dataset.i = i+1;
+    li.innerHTML = '<span class="n">'+String(i+1).padStart(2,'0')+'</span><span>'+t+'</span>';
+    lotList.appendChild(li);
+  });
+  var lotItems = lotList.querySelectorAll('li');
+
+  var ring = document.getElementById('dial-ring');
+  var CIRC = 150.8;
+  var dialText = document.getElementById('dial-text');
+  var dialLabel = document.getElementById('dial-label');
+  var dialFrac = document.getElementById('dial-frac');
+  var tbarFill = document.getElementById('tbar-fill');
+  var tbarFrac = document.getElementById('tbar-frac');
+  var navbar = document.getElementById('navbar');
+  var navFrac = document.getElementById('nav-frac');
+  var btnBack = document.getElementById('btn-back');
+  var btnNext = document.getElementById('btn-next');
+
+  function screenEl(key){
+    return document.querySelector('.screen[data-screen="'+key+'"]');
+  }
+
+  function render(){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    screenEl(current === 0 ? 'cover' : current).classList.add('active');
+
+    // sidebar dial
+    var progress = current >=1 && current<=TOTAL ? current : (current==='success' ? TOTAL : 0);
+    var offset = CIRC * (1 - progress/TOTAL);
+    ring.style.strokeDashoffset = offset;
+    dialText.textContent = progress;
+    dialLabel.textContent = current===0 ? 'Вступ' : (current==='success' ? 'Готово' : titles[current-1]);
+    dialFrac.textContent = progress + ' / ' + TOTAL;
+
+    // mobile bar
+    tbarFill.style.width = (progress/TOTAL*100) + '%';
+    tbarFrac.textContent = progress + '/' + TOTAL;
+
+    // lot list states
+    lotItems.forEach(function(li){
+      var i = parseInt(li.dataset.i,10);
+      li.classList.remove('active','done');
+      if (typeof current === 'number' && i === current) li.classList.add('active');
+      else if (i < current || current === 'success') li.classList.add('done');
+    });
+
+    // navbar
+    if (current >=1 && current <= TOTAL){
+      navbar.classList.add('show');
+      navFrac.textContent = current + ' / ' + TOTAL;
+      btnBack.style.visibility = 'visible';
+      btnNext.textContent = current === TOTAL ? 'Відправити бриф' : 'Далі';
+      btnNext.disabled = false;
+    } else {
+      navbar.classList.remove('show');
+    }
+
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function validateStep(n){
+    var container = screenEl(n);
+    var required = container.querySelectorAll('[data-required]');
+    var valid = true;
+    var firstInvalid = null;
+    var seenGroups = {};
+
+    required.forEach(function(el){
+      var isChoice = el.tagName === 'DIV'; // chip-group wrapper
+      if (isChoice){
+        var inputs = el.querySelectorAll('input');
+        var name = inputs[0] ? inputs[0].name : null;
+        if (!name || seenGroups[name]) return;
+        seenGroups[name] = true;
+        var checked = Array.prototype.some.call(inputs, function(i){ return i.checked; });
+        var field = el.closest('.field');
+        field.classList.toggle('error', !checked);
+        if (!checked){ valid = false; if (!firstInvalid) firstInvalid = field; }
+      } else {
+        var field = el.closest('.field');
+        var val = (el.value || '').trim();
+        var ok = val.length > 0;
+        if (ok && el.type === 'email'){ ok = /^\S+@\S+\.\S+$/.test(val); }
+        field.classList.toggle('error', !ok);
+        if (!ok){ valid = false; if (!firstInvalid) firstInvalid = field; }
+      }
+    });
+
+    if (firstInvalid){ firstInvalid.scrollIntoView({behavior:'smooth', block:'center'}); }
+    return valid;
+  }
+
+  document.getElementById('btn-cover-start').addEventListener('click', function(){
+    current = 1; maxReached = 1; render();
+  });
+
+  btnBack.addEventListener('click', function(){
+    if (current > 1){ current -= 1; render(); }
+    else if (current === 1){ current = 0; render(); }
+  });
+
+  btnNext.addEventListener('click', function(){
+    if (!validateStep(current)) return;
+    if (current === TOTAL){ submitForm(); return; }
+    current += 1;
+    if (current > maxReached) maxReached = current;
+    render();
+  });
+
+  lotItems.forEach(function(li){
+    li.addEventListener('click', function(){
+      var i = parseInt(li.dataset.i,10);
+      if (i <= maxReached){ current = i; render(); }
+    });
+    li.style.cursor = 'pointer';
+  });
+
+  function submitForm(){
+    var form = document.getElementById('brief-form');
+    var errBox = document.getElementById('form-error');
+    errBox.classList.remove('show');
+    btnNext.disabled = true;
+    btnNext.textContent = 'Надсилаємо…';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(function(res){
+      if (res.ok){
+        current = 'success';
+        render();
+      } else {
+        throw new Error('bad response');
+      }
+    }).catch(function(){
+      errBox.classList.add('show');
+      btnNext.disabled = false;
+      btnNext.textContent = 'Відправити бриф';
+    });
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
